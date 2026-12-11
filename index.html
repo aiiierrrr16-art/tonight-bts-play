@@ -185,22 +185,71 @@ function render(){
  document.getElementById("restart").onclick=()=>{a=[];result=null;page=-1;render();heading()};
  document.getElementById("download").onclick=()=>saveCard(v,p,score,hits);
 }
+// share-card-v2: visual-only export; quiz and scoring are unchanged.
+const shareScenes=[
+ ['合照','<rect x="22" y="13" width="105" height="76" rx="8" fill="#fff9ef"/><rect x="30" y="20" width="89" height="50" rx="4" fill="#c1d9ef"/><circle cx="57" cy="43" r="12" fill="#f5dbbc"/><circle cx="91" cy="43" r="12" fill="#f2c5d9"/><path d="M50 43q2 3 5 0m5 0q3 3 5 0m19 0q2 3 5 0m5 0q3 3 5 0m-29 36h18"/>'],
+ ['耳机','<circle cx="74" cy="51" r="35" fill="#f3dce8" stroke="none"/><path d="M37 56v-9a37 37 0 0 1 74 0v9" fill="none" stroke-width="7"/><rect x="29" y="50" width="22" height="33" rx="10" fill="#bed9ed"/><rect x="100" y="50" width="22" height="33" rx="10" fill="#bed9ed"/><path d="M54 66h7l5-9 6 16 7-21 6 14h10" fill="none" stroke="#a46586"/>'],
+ ['汤面','<path d="M26 51q7 36 49 36t49-36z" fill="#bdd9ee"/><ellipse cx="75" cy="51" rx="49" ry="14" fill="#fff0c7"/><path d="M42 52q12-8 24 0t22 0 18 0m-15-2 38-34m-27 35 36-31M62 31q7-5 0-12m13 11q7-5 0-12" fill="none"/>'],
+ ['手柄','<path d="M72 32q0-14 17-14h12q6 0 8-7M42 30h65q13 0 18 16l9 26q4 13-8 14-5 0-10-5l-15-15H49L34 81q-6 6-13 4-9-2-6-14l9-25q5-16 18-16z" fill="#bdd8ed"/><path d="M46 44v18m-9-9h18"/><circle cx="105" cy="46" r="4" fill="#e9a9c2"/><circle cx="113" cy="54" r="4" fill="#f3d397"/><circle cx="97" cy="54" r="4" fill="#c8dec6"/><circle cx="105" cy="62" r="4" fill="#e7bad2"/>'],
+ ['摆件','<path d="M51 45q-7-5-10-18 8-7 19 7 10-5 22 0 6-13 14-9 5 8-4 21 10 7 10 18 0 15-28 15T46 64q0-11 5-19z" fill="#dec5ac"/><path d="M35 82h78" stroke="#c7a98e" stroke-width="4"/><circle cx="64" cy="56" r="2" fill="#657e9e"/><circle cx="83" cy="56" r="2" fill="#657e9e"/><path d="M70 62q4 5 8 0" fill="none"/>'],
+ ['小名','<path d="M22 63V41q0-9 9-9h61q9 0 9 9v21q0 9-9 9H47L32 84l4-13h-5q-9 0-9-8z" fill="#bdd8ee"/><path d="M67 46V24q0-9 9-9h46q10 0 10 9v21q0 9-10 9h-3l3 11-14-11H76q-9 0-9-8z" fill="#f6dce8"/><path d="M86 30q5-6 11 0 6-6 11 0 4 7-11 15-15-8-11-15z" fill="#e8aac7"/><path d="M39 54h2m7 0h2m7 0h2"/>'],
+ ['电影','<rect x="27" y="30" width="95" height="52" rx="8" fill="#c5dcef"/><path d="M24 25l93-12 4 18-93 12z" fill="#e9bfd4"/><path d="M44 23l13 14m13-17 13 13m12-16 13 13"/><path d="m66 49 21 10-21 10z" fill="#f9ebce"/>'],
+ ['手机','<rect x="50" y="10" width="50" height="78" rx="10" fill="#c6def0"/><rect x="56" y="20" width="38" height="54" rx="4" fill="#fff7e9"/><path d="M65 43q4-6 10 0 6-6 10 0 4 6-10 14-14-8-10-14z" fill="#edbbd1"/><path d="M71 81h8"/>'],
+ ['岔路口','<path d="M18 79h113l-16-49H35z" fill="#dceadd"/><path d="M74 79l4-22-26-28m26 28 27-24" fill="none" stroke="#fef7eb" stroke-width="10"/><path d="M83 56V17m0 3h27l7 6-7 6H83m0 5H63l-7 6 7 6h20" fill="#bfd9ed"/>'],
+ ['作品','<path d="M27 23h78l14 15v49H27z" fill="#fff5e4"/><path d="M105 23v15h14m-78 14h42m-42 12h32" fill="none"/><path d="m104 54 10-6 6 10-24 25-9 3 2-10z" fill="#eebed4"/>'],
+ ['牵手','<path d="M33 63l16-22q4-6 9-2l7 5 4-18q2-7 7-6 5 2 4 8l-1 15 7-18q3-5 7-3t2 8l-4 14 8-10q4-4 8-1 4 3 1 9l-6 14q-4 14-16 20l-27 6z" fill="#f4d4bd"/><path d="M36 57l22 25-15 9-24-25z" fill="#bed8ed"/><path d="M113 24q4-6 10 0 6-6 10 0 4 5-10 12-14-7-10-12z" fill="#ebbad1"/>']
+];
+const shareWindow='<path d="M26 15h96q8 0 12 11l11 44q3 12-9 12H16q-13 0-9-12l10-45q2-10 9-10z" fill="#a4bfdd"/><path d="M29 23h92q5 0 8 8l9 36q3 8-5 8H17q-6 0-4-7l9-36q2-9 7-9z" fill="#607da0"/><path d="M19 63h12m8-3h8m57 2h18M38 42l28-16m35 42 29-15" stroke="#d7e4f1" opacity=".7"/><path d="M52 70q1-9 12-11-6-5-4-11 2-8 10-7 8 1 8 9l3 3-4 2-1 4q11 3 13 11zm31 0 7-8q-5-4-4-9 1-6 7-6 7 0 8 7l3 3-3 3q8 4 9 10z" fill="#d9cfe6" opacity=".83" stroke="none"/>';
+const sharePreferred={"RM":[8,1],"Jin":[0,0],"SUGA":[1,1],"j-hope":[2,0],"Jimin":[5,1],"V":[0,1],"Jung Kook":[3,1]};
+function shareVignette(p,hits){
+ const [i,j]=sharePreferred[p[0]], favorite=Q[i].options[j];
+ const hit=hits.find(x=>x.i===i&&x.option===favorite)||[...hits].sort((x,y)=>y.strength-x.strength||x.i-y.i)[0]||{q:Q[i],i,option:favorite};
+ const raw=hit.option[0], quotes=[...raw.matchAll(/「([^」]+)」/g)];
+ const text=quotes.length?"「"+quotes[quotes.length-1][1]+"」":raw;
+ return {text,tag:hit.option[1],illustration:hit.i===0&&hit.option===Q[0].options[1]?shareWindow:shareScenes[hit.i]?.[1]||shareScenes[5][1],hasHit:hits.length>0};
+}
 async function saveCard(v,p,score,hits){
  try{
- const c=document.createElement("canvas");c.width=900;c.height=1220;
+ const resultId=FRIENDS[P.indexOf(p)];
+ const scene=shareVignette(p,hits);
+ const c=document.createElement("canvas");c.width=900;c.height=1630;
  const g=c.getContext("2d"), font='-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
- const bg=g.createRadialGradient(450,240,20,450,310,940);bg.addColorStop(0,"#fffafd");bg.addColorStop(1,"#edf3fb");g.fillStyle=bg;g.fillRect(0,0,900,1220);
- g.strokeStyle="#87a4c7";g.lineWidth=2;g.strokeRect(33,33,834,1154);g.strokeStyle="#c5d5e7";g.strokeRect(45,45,810,1130);
- g.textAlign="center";function t(s,y,size,color="#35495f",weight=500){g.fillStyle=color;g.font=weight+" "+size+"px "+font;g.fillText(s,450,y)}
- g.strokeStyle="#dbbad0";g.beginPath();g.arc(450,247,83,0,Math.PI*2);g.stroke();
- t("✦  今 晚 的 同 频 卡  ✦",110,31,"#8e456b");const [name,svg]=FRIENDS[P.indexOf(p)];try{const image=new Image();image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));await image.decode();g.drawImage(image,396,178,108,138);}catch{t(p[6],277,84,"#955379");}t(p[1],404,70,"#35495f",700);t(p[0],452,31,"#76536a");t("最同频的同人角色",526,41,"#8e456b",650);t(p[2],586,33,"#35495f",650);
- g.font="500 28px "+font;let lines=[],line="";for(const ch of p[3]){if(g.measureText(line+ch).width>670){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);lines.forEach((l,i)=>t(l,636+i*43,28,"#465d74"));
- if(hits.length)t("同频关键词："+[...new Set(hits.map(x=>x.option[1]))].slice(0,2).join(" · "),728,23,"#8e456b",600);
- function chart(vals){g.beginPath();coords(vals,140,450,914).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
- g.lineWidth=1.5;g.strokeStyle="#b3c4d9";for(let i=1;i<=5;i++){chart(Array(6).fill(i));g.stroke()}
- chart(v);g.fillStyle="#e6a9c766";g.fill();g.lineWidth=3;g.strokeStyle="#ab517f";g.stroke();chart(p[4]);g.strokeStyle="#617d9d";g.setLineDash([7,6]);g.stroke();g.setLineDash([]);
- g.font="500 24px "+font;g.fillStyle="#35495f";coords(Array(6).fill(5),170,450,914).forEach(([x,y],i)=>g.fillText(D[i],x,y+8));
- t("你的回答（实线）  ·  同人角色（虚线）",1130,23,"#526a83");t("BTS 同人娱乐测试 · 非官方",1163,19,"#637994");
+ const ink="#344e6e", accent="#955375", blue="#7494ba";
+ const t=(s,x,y,size,color=ink,weight=500)=>{g.textAlign="center";g.textBaseline="middle";g.fillStyle=color;g.font=weight+" "+size+"px "+font;g.fillText(s,x,y)};
+ const box=(x,y,w,h,r,fill,stroke)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}};
+ const disc=(x,y,r,fill,stroke)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}};
+ const line=(a,b,color,width=2)=>{g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()};
+ const spark=(x,y,r,color)=>{g.beginPath();[[0,-1],[.22,-.2],[1,0],[.22,.2],[0,1],[-.22,.2],[-1,0],[-.22,-.2]].forEach(([u,v],i)=>i?g.lineTo(x+u*r,y+v*r):g.moveTo(x+u*r,y+v*r));g.closePath();g.fillStyle=color;g.fill()};
+ const wrap=(s,width,size,weight)=>{g.font=weight+" "+size+"px "+font;let rows=[""];for(const ch of s){const j=rows.length-1;if(g.measureText(rows[j]+ch).width>width&&!/^[，。！？」；、：]/.test(ch))rows.push(ch);else rows[j]+=ch}return rows};
+ const sizeTo=(s,w,start,weight)=>{let n=start;do{g.font=weight+" "+n+"px "+font;if(g.measureText(s).width<=w)break;n--}while(n>14);return n};
+ const svgImage=async svg=>{const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();return img};
+ g.fillStyle="#edf3fb";g.fillRect(0,0,900,1630);g.fillStyle="#bacde1";for(let y=19;y<1620;y+=25)for(let x=17;x<890;x+=25)g.fillRect(x,y,2,2);
+ box(67,76,783,1495,42,"#d8e2ed");box(59,63,782,1493,40,"#fffcf4",blue);
+ box(60,64,780,83,39,"#d3e6f8");g.fillStyle="#d3e6f8";g.fillRect(61,103,778,42);line([61,145],[839,145],blue,2);
+ ["#e9a8c2","#f3d29f","#aac7b9"].forEach((color,i)=>disc(103+i*27,104,7,color));
+ line([770,104],[786,104],blue);box(798,96,16,16,3,"#d3e6f8",blue);t("今晚的同频卡",450,104,32,ink,700);
+ disc(450,363,161,"#f7e6ed","#e8c6d8");disc(450,363,144,"#f7e6ed","#efcfdd");
+ [[231,272,18,"#d7a8c4"],[656,260,23,"#a4c6e5"],[681,310,9,"#d7a8c4"],[230,434,10,"#a4c6e5"],[648,439,14,"#e8c57b"]].forEach(a=>spark(...a));
+ try{const image=await svgImage(resultId[1].replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"258\" height=\"329\" "));g.drawImage(image,321,192,258,329)}catch{t(p[6],450,360,94,accent,700)}
+ box(354,505,192,45,22,"#edf3fb","#c2d5e9");t("今晚最同频",450,527,25,ink,700);
+ t(p[1],450,620,86,ink,700);t(p[0],450,687,29,accent,700);
+ box(109,735,682,206,23,"#fff4e7","#eedfcd");box(135,716,145,37,19,"#f3dce8");t("为什么同频",208,734,19,accent,700);
+ t(p[2],450,777,sizeTo(p[2],626,34,700),ink,700);
+ let fontSize=25, rows=wrap(p[3],610,fontSize,500);while(rows.length>3&&fontSize>19)rows=wrap(p[3],610,--fontSize,500);
+ const start=rows.length>2?812:824;rows.forEach((s,i)=>t(s,450,start+i*31,fontSize));
+ if(scene.hasHit){box(365,895,170,32,16,"#f2dfe8");t("关键词 · "+scene.tag,450,911,19,accent,700)}
+ box(109,965,682,129,23,"#f5f8fc","#d6e3ee");box(135,948,153,37,19,"#dceafa");t(scene.hasHit?"你选的那一幕":"故事中的一幕",211,966,19,ink,700);
+ let qsize=27,qrows=wrap(scene.text,414,qsize,700);while(qrows.length>3&&qsize>17)qrows=wrap(scene.text,414,--qsize,700);
+ const spacing=qrows.length>3?20:30;qrows.forEach((s,i)=>t(s,359,1034+(i-(qrows.length-1)/2)*spacing,qsize,ink,700));
+ try{const icon=await svgImage('<svg xmlns="http://www.w3.org/2000/svg" width="150" height="100" viewBox="0 0 150 100"><g fill="none" stroke="#58749a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">'+scene.illustration+'</g></svg>');g.drawImage(icon,607,983,155,103)}catch{spark(688,1035,20,"#b5cde8")}
+ box(109,1117,682,368,23,"#eff3fb","#d6e3ee");
+ function chart(vals){g.beginPath();coords(vals,117,450,1287).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
+ chart(v);g.fillStyle="#e8d9ec";g.fill();
+ g.lineWidth=1.5;g.strokeStyle="#b4c8df";for(let i=1;i<=5;i++){chart(Array(6).fill(i));g.stroke()}
+ chart(v);g.lineWidth=3.5;g.strokeStyle="#ab517f";g.stroke();chart(p[4]);g.strokeStyle="#617d9d";g.setLineDash([8,6]);g.stroke();g.setLineDash([]);
+ coords(Array(6).fill(5),143,450,1287).forEach(([x,y],i)=>t(D[i],x,y,19,ink,700));
+ t("你的回答（实线）  ·  同人角色（虚线）",450,1460,21,"#526a83");
+ t("防弹七个人里，你和谁最同频？  ·  粉丝自制",450,1519,23,"#566d88");
  const status=document.getElementById("feedback");
  c.toBlob(blob=>{if(!blob){status.textContent="没有生成图片，可以先截图留存。";return}const url=URL.createObjectURL(blob), link=document.createElement("a");link.href=url;link.download="今晚和谁同频-"+p[1]+".png";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent="已生成 PNG 结果卡。";},"image/png");
  }catch(e){document.getElementById("feedback").textContent="当前浏览器无法导出，可以先截图留存。";}

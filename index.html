@@ -142,8 +142,8 @@ const tr=s=>isEN()?s.replace(enCopyRE,m=>enCopy[m]||m):language==="zh-Hant"?toTW
 const markup=s=>isEN()?tr(s).replace(/让 ([A-Z]+) 递题/g,"Choose $1").replaceAll("「","“").replaceAll("」","”"):tr(s);
 const localeStyle=document.createElement("style");localeStyle.textContent=".lang-switch{display:flex;width:max-content;margin:0 0 8px auto;border:1px solid #c1d1e3;border-radius:999px;background:#fff;padding:2px;gap:1px}.lang-switch button{font:600 14px/1.25 system-ui;color:#425a77;background:transparent;border:0;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}.lang-switch button[aria-pressed=true]{background:#dce9f8;color:#304b69}.lang-switch button:focus-visible{outline:2px solid #986789;outline-offset:1px}html[lang=en] .portal-bubble{max-width:460px}html[lang=en] .inside-room .story-q{font-size:clamp(19px,4.3vw,26px)}html[lang=en] .pick span:last-child{min-width:0;overflow-wrap:anywhere}html[lang=en] .ticket h1{font-size:clamp(26px,6.5vw,52px)}";document.head.append(localeStyle);
 const langNav=document.createElement("div");langNav.className="lang-switch";langNav.setAttribute("role","group");langNav.setAttribute("aria-label","Language / 语言");
-const languageOptions=[["zh-CN","简体"],["zh-Hant","繁體"],["en","English"]];
-const langButtons=languageOptions.map(([code,label])=>{const b=document.createElement("button");b.type="button";b.lang=code;b.textContent=label;b.onclick=()=>setLanguage(code,true);langNav.append(b);return b});
+const languageOptions=[["zh-CN","简体"],["zh-Hant","繁體"],["en","EN"]];
+const langButtons=languageOptions.map(([code,label])=>{const b=document.createElement("button");b.type="button";b.lang=code;b.textContent=label;if(code==="en")b.setAttribute("aria-label","English");b.onclick=()=>setLanguage(code,true);langNav.append(b);return b});
 function setLanguage(code,redraw=false){
  language=code;({Q,P,D,L,NOTES}=isEN()?EN:ZH);
  document.documentElement.lang=language;

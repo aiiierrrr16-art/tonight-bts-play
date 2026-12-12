@@ -158,7 +158,7 @@ function setLanguage(code,redraw=false){
  document.title=tr("防弹七个人里，你和谁最同频？");
  document.querySelector(".mast b").textContent=tr("✦ 今晚和谁同频");
  document.querySelector(".mast span").textContent=tr("BTS 同人测试");
- document.querySelector("footer.foot").textContent=tr("非官方同人娱乐测试 · 答案仅在当前页面计算");
+ document.querySelector("footer.foot").textContent=tr("非官方同人娱乐测试 · 答案仅在当前页面计算")+ (isEN()?" · Anonymous start and completion counts; no answers collected.":language==="zh-Hant"?" · 只匿名統計開始與完成次數，不收集答案。":" · 只匿名统计开始和完成次数，不收集答案。");
  langNav.setAttribute("aria-label",tr("Language / 语言"));
  langButtons.forEach((b,i)=>b.setAttribute("aria-pressed",String(languageOptions[i][0]===language)));
  if(redraw){const url=new URL(location.href);language==="zh-CN"?url.searchParams.delete("lang"):url.searchParams.set("lang",language);history.replaceState(null,"",url);if(result)result=compute(a);render()}
@@ -216,7 +216,17 @@ function carryQuestion(question,walking){
  const [name,svg]=FRIENDS[courierIndex];
  return '<div class="question-delivery'+(walking?' is-walking':'')+'"><div class="courier" aria-hidden="true"><span class="courier-shadow"></span>'+svg+'<span class="courier-name">'+name+'</span></div><div class="hand-card"><p class="hand-label">'+(isEN()?'Question ':'第 ')+String(page+1).padStart(2,"0")+(isEN()?'':' 题')+'</p><h1 tabindex="-1" class="q story-q" id="question">'+question+'</h1></div></div>';
 }
-function enterQuiz(i){courierIndex=i;deliverForward=true;page=pausedQuestion??0;pausedQuestion=null;render();heading();}
+// anonymous-quiz-count-v1: no answers, result, login information or browser identifiers are sent.
+let countAttempt=null;
+let countFinished=false;
+function countEvent(event){
+ try{
+  if(event==="start"){if(countAttempt)return;countAttempt=crypto.randomUUID();}
+  else{if(!countAttempt||countFinished)return;countFinished=true;}
+  void fetch("https://bts-quiz-counter.aierer.chatgpt.site/event",{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",keepalive:true,headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({id:countAttempt,event})}).catch(()=>{});
+ }catch{}
+}
+function enterQuiz(i){if(pausedQuestion===null)countEvent("start");courierIndex=i;deliverForward=true;page=pausedQuestion??0;pausedQuestion=null;render();heading();}
 function render(){
  homeButton.hidden=page<0||page>=Q.length;homeButton.textContent=isEN()?"Back to home":tr("回首页");
  document.body.classList.toggle("portal-mode",page<0);
@@ -228,11 +238,11 @@ function render(){
  const btns=[...app.querySelectorAll(".pick")], next=document.getElementById("next");
  btns.forEach((b,i)=>b.onclick=()=>{a[page]=i;btns.forEach((x,j)=>x.setAttribute("aria-pressed",String(i===j)));next.disabled=false});
  document.getElementById("prev").onclick=()=>{page--;render();heading()};
- next.onclick=()=>{if(a[page]===undefined)return;page++;if(page===Q.length)result=compute(a);else deliverForward=true;render();heading()};return
+ next.onclick=()=>{if(a[page]===undefined)return;page++;if(page===Q.length){result=compute(a);countEvent("complete");}else deliverForward=true;render();heading()};return
  }
  const {v,rank}=result,{p,score,i,hits}=rank[0],friend=FRIENDS[i];
  app.innerHTML=markup(insideFrame('<section class="stage" style="--member:'+p[5]+'"><div class="reveal">'+friend[1]+'<p><strong>'+friend[0]+'</strong> 给你递来一张同频卡</p></div><article class="result ticket"><div class="ticket-bar"><span>✦ 今晚的同频卡</span><span>今晚的匹配结果</span></div><div class="ticket-main"><div><h1 tabindex="-1">'+p[1]+'</h1><p class="roman">'+p[0]+'</p></div><p class="score"><strong>最同频</strong>同人角色</p></div><h2>'+p[2]+'</h2><p class="blurb">'+p[3]+'</p>'+reasons(hits,p)+'</article><div class="result-extra"><details class="detail-panel"><summary>展开六维雷达图</summary>'+radar(v,p)+'<p class="legend"><b>◆ 你的回答</b> ◇ 成员同人角色</p></details><details class="detail-panel"><summary>查看七位成员的匹配排行</summary><ol>'+rank.map(({p,score})=>'<li>'+p[1]+'</li>').join("")+'</ol></details><details class="detail-panel"><summary>匹配度是怎么算的？</summary><p class="help-note">12 题选的是你喜欢的相处方式，不是猜成员会怎么做。每个情境可以和不止一位成员有相似之处。前 11 题会合起来看，选项在不同成员路线里的出现频率也会被考虑；最后一题只收尾，不计分。这是同人游戏的偏好排序，不是心理测评、恋爱概率或对成员私下性格的判断。</p><ul>'+D.map((d,i)=>'<li>'+d+(isEN()?': ':'：')+L[i]+'</li>').join("")+'</ul></details><div class="nav resultnav"><button class="cta" id="download">保存结果卡</button><button class="secondary" id="restart">重新测试</button></div><p class="feedback" role="status" id="feedback"></p></div></section>'));
- document.getElementById("restart").onclick=()=>{a=[];result=null;pausedQuestion=null;page=-1;render();heading()};
+ document.getElementById("restart").onclick=()=>{a=[];result=null;pausedQuestion=null;countAttempt=null;countFinished=false;page=-1;render();heading()};
  document.getElementById("download").onclick=()=>saveCard(v,p,score,hits);
 }
 // share-card-v2: visual-only export; quiz and scoring are unchanged.
